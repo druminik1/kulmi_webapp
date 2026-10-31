@@ -23,8 +23,6 @@ export default {
                 player1: '',
                 player2: '',
                 sTeam: '',
-                points: 0,
-                wies: 0,
             },
             date: '',
             result: {
@@ -113,28 +111,25 @@ export default {
             // pre-fill form and submission with values derived from jass
 
             // if jass is a revanche we can prefill the user ids from the previous submission
-            if(this.state.submission && Object.keys(this.state.submission).length !== 0)
-            {
-                this.submission = this.state.submission 
-                this.state.date =
-                this.state.submission.date.substr(6, 4) +
-                '-' +
-                this.state.submission.date.substr(3, 2) +
-                '-' +
-                this.state.submission.date.substr(0, 2)  
+            if (this.state.submission && Object.keys(this.state.submission).length !== 0) {
+                this.submission = this.state.submission
+                // this.state.date =
+                //     this.state.submission.date.substr(6, 4) +
+                //     '-' +
+                //     this.state.submission.date.substr(3, 2) +
+                //     '-' +
+                //     this.state.submission.date.substr(0, 2)
             }
-            else if(this.state.clonedFrom && this.state.clonedFrom.length !== 0)
-            {
+            else if (this.state.clonedFrom && this.state.clonedFrom.length !== 0) {
                 let prevDetails
-              
+
                 try {
                     prevDetails = JSON.parse(localStorage.getItem(this.state.clonedFrom))
                 } catch {
-                      // continue regardless of error
+                    // continue regardless of error
                 }
 
-                if(prevDetails)
-                {
+                if (prevDetails) {
                     let finished = false
 
                     try {
@@ -151,8 +146,7 @@ export default {
                             player_id_b_2: prevDetails.submission.player_id_b_2,
                         }
 
-                        if(prevDetails.submission.note)
-                        {
+                        if (prevDetails.submission.note) {
                             this.submission.note = prevDetails.submission.note
                         }
                     }
@@ -164,16 +158,15 @@ export default {
                 this.state.date = this.jassId.substr(0, 10)
                 // this.date = Temporal.PlainDate.from(this.state.date)
             }
-            if(this.date == '')
-            {
-                this.date = new Date(this.state.date)
+            if (this.date == '') {
+                this.date = new Date(this.state.date.substring(6, 10) + '-' + this.state.date.substring(3, 5) + '-' + this.state.date.substring(0, 2))
             }
-           
+
             this.submission.date = this.state.date
             this.submission.points_a = this.state.result.total1
             this.submission.points_b = this.state.result.total2
             this.submission.weis_a = this.state.result.wies1
-            this.submission.weis_b = this.state.result.wies2  
+            this.submission.weis_b = this.state.result.wies2
         }
 
         if (!this.state.submittedId) {
@@ -193,13 +186,12 @@ export default {
     methods: {
         backToResult() {
             // preserve form input before submission (e.g. user navigates away and comes back later)
-            if(!this.state.submittedId)
-            {
+            if (!this.state.submittedId) {
                 this.state.submission = this.submission
-                this.state.submission.date = 
-                ("0" + this.date.getDate()).slice(-2) + "-" + 
-                ("0" + (this.date.getMonth()+1)).slice(-2) + "-" +
-                this.date.getFullYear();
+                this.state.submission.date =
+                    ("0" + this.date.getDate()).slice(-2) + "-" +
+                    ("0" + (this.date.getMonth() + 1)).slice(-2) + "-" +
+                    this.date.getFullYear();
 
                 localStorage.setItem(this.jassId, JSON.stringify(this.state))
             }
@@ -333,9 +325,9 @@ export default {
             const url = import.meta.env.VITE_API_URL_JASS
 
             // TODO: improve date handling all over the place
-            this.submission.date = 
-                ("0" + this.date.getDate()).slice(-2) + "-" + 
-                ("0" + (this.date.getMonth()+1)).slice(-2) + "-" +
+            this.submission.date =
+                ("0" + this.date.getDate()).slice(-2) + "-" +
+                ("0" + (this.date.getMonth() + 1)).slice(-2) + "-" +
                 this.date.getFullYear();
 
             fetch(url, {

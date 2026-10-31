@@ -209,25 +209,40 @@ export default {
                             }
                         }
                         try {
-                            import('downloadjs').then((module) => {
-                                const date = new Date()
-                                module.default(JSON.stringify(toExport, null, 4),
-                                    "jass_export_" +
-                                    date.getFullYear() +
-                                    + ("0" + (date.getMonth() + 1)).slice(-2)
-                                    + ("0" + date.getDate()).slice(-2) + "_" +
-                                    date.getHours() + date.getMinutes() +
-                                    date.getSeconds() +
-                                    ".json", "text/plain");
-                            })
+                            const date = new Date()
+                            require('downloadjs')(JSON.stringify(toExport, null, 4),
+                                "jass_export_" +
+                                date.getFullYear() +
+                                + ("0" + (date.getMonth() + 1)).slice(-2)
+                                + ("0" + date.getDate()).slice(-2) + "_" +
+                                date.getHours() + date.getMinutes() +
+                                date.getSeconds() +
+                                ".json", "text/plain");
                         }
                         catch (error) {
                             console.log('Error on export.')
-                            throw error;
+                            console.log(error)
+                            // TODO: find out why require does not work in local dev setup, but is needed after building
+                            try {
+                                import('downloadjs').then((module) => {
+                                    const date = new Date()
+                                    module.default(JSON.stringify(toExport, null, 4),
+                                        "jass_export_" +
+                                        date.getFullYear() +
+                                        + ("0" + (date.getMonth() + 1)).slice(-2)
+                                        + ("0" + date.getDate()).slice(-2) + "_" +
+                                        date.getHours() + date.getMinutes() +
+                                        date.getSeconds() +
+                                        ".json", "text/plain");
+                                })
+                            } catch (error) {
+                                console.log('Error on export.')
+                                console.log(error)
+                                throw error;
+                            }
                         }
                     }
-                }
-                catch {
+                } catch {
                     // nothing to export
                     return;
                 }

@@ -26,11 +26,13 @@
                                 Gesamt: {{state.result.total2}}
                             </p>
                         </v-col>
-                        <v-col cols="6" class="pl-5 pb-5" no-gutters>
-                            <p class="">
-                                Datum:
-                                {{state.date.slice(8,10)+'.'+state.date.slice(5,7)+'.'+state.date.slice(0,4)}}
+                        <v-col cols="12" class="pl-5 pb-5" no-gutters>
+                            <p class="mb-0">
+                                Datum: {{this.state.date.substring(0, 2) + '.' + this.state.date.substring(3, 5) + '.' + this.state.date.substring(6, 10) }}
                             </p>
+                            <p class="mt-0">
+                                Lokale ID: {{ this.jassId }}
+                            </p>                   
                         </v-col>
                     </v-row>
                 </v-card>
