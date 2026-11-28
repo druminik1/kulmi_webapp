@@ -145,7 +145,6 @@ export default {
     mounted() {
         const jassId = localStorage.getItem('currentJass')
 
-        console.log(jassId)
         if (jassId === null) {
             localStorage.removeItem('currentJass')
             this.$router.replace({ name: 'home' })
@@ -493,6 +492,10 @@ export default {
             }
             this.saveState()
         },
+        showStoeck() {
+            let hideWhen = ['G', 'B', 'K'];
+            return ! hideWhen.includes(this.selected.slice(0, 1));
+        },
         selectedWithTeams() {
             if (this.selected.slice(1) == 1)
                 return this.selected.slice(0, 1) + ' ' + this.state.team1.sTeam
@@ -516,8 +519,8 @@ export default {
                     sumWies2 += this.getWiesTeam2ForLine(color)
                 }
             }
-            console.log(sumWies1)
-            console.log(sumPoints1)
+            // console.log(sumWies1)
+            // console.log(sumPoints1)
             return {
                 points1: sumPoints1,
                 points2: sumPoints2,
@@ -529,7 +532,18 @@ export default {
         },
         startNewGame() {
             this.$router.push({
-                name: 'revanche',
+                name: 'revanche'
+            })
+        },
+        submitGame() {
+            if (!this.state.result) {
+                this.state = Object.assign(this.state, {
+                    result: this.calcResult(),
+                })
+                this.saveState()
+            }
+            this.$router.push({
+                name: 'eintragen',
             })
         },
     },

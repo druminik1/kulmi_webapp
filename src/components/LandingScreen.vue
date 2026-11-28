@@ -39,9 +39,10 @@ export default {
                     this.player1.slice(0, 2) + this.player2.slice(0, 2)
                 this.sTeam2 =
                     this.player3.slice(0, 2) + this.player4.slice(0, 2)
+                const date = new Date()
                 const newId =
                     this.getDate() + '_' + this.sTeam1 + '_vs_' + this.sTeam2
-                console.log(newId)
+                // console.log(newId)
                 this.jaesse.push(newId)
                 this.jaesse.sort((a, b) => b.localeCompare(a))
                 localStorage.setItem('jaesse', JSON.stringify(this.jaesse))
@@ -52,7 +53,10 @@ export default {
                     this.player3,
                     this.player4,
                     this.sTeam1,
-                    this.sTeam2
+                    this.sTeam2,
+                    ("0" + date.getDate()).slice(-2) + "-" +
+                    ("0" + (date.getMonth() + 1)).slice(-2) + "-" +
+                    date.getFullYear(),
                 )
 
                 this.$router.push({
@@ -65,13 +69,13 @@ export default {
             const dateString =
                 date.getFullYear() +
                 '-' +
-                (date.getMonth() + 1) +
+                `${(date.getMonth() + 1)}`.padStart(2, '0') +
                 '-' +
-                date.getDate() +
+                `${date.getDate()}`.padStart(2, '0') +
                 '_' +
-                date.getHours() +
+                `${date.getHours()}`.padStart(2, '0') +
                 ':' +
-                date.getMinutes()
+                `${date.getMinutes()}`.padStart(2, '0')
             return dateString
         },
         openJass(jass) {
@@ -88,7 +92,10 @@ export default {
             player3,
             player4,
             sTeam1,
-            sTeam2
+            sTeam2,
+            date,
+            clonedFrom = null,
+            submission = {}
         ) {
             localStorage.setItem(
                 newId,
@@ -103,6 +110,9 @@ export default {
                         player2: player4,
                         sTeam: sTeam2,
                     },
+                    date: date,
+                    submission: submission,
+                    clonedFrom: clonedFrom,
                 })
             )
             localStorage.setItem('currentJass', newId)
@@ -131,19 +141,37 @@ export default {
 
             try {
                 finished = prevDetails.rounds && prevDetails.rounds.length == 18
-            } catch {}
+            } catch {
+                // continue regardless of error
+            }
 
             if (finished) {
+                const date = new Date()
                 const newId =
                     this.getDate() +
                     '_' +
                     prevDetails.team1.sTeam +
                     '_vs_' +
                     prevDetails.team2.sTeam
-                console.log(newId)
                 this.jaesse.push(newId)
                 this.jaesse.sort((a, b) => b.localeCompare(a))
                 localStorage.setItem('jaesse', JSON.stringify(this.jaesse))
+
+                var submission = {};
+
+                if (Number.isInteger(prevDetails.submittedId)) {
+                    submission = {
+                        player_id_a_1: prevDetails.submission.player_id_a_1,
+                        player_id_a_2: prevDetails.submission.player_id_a_2,
+                        player_id_b_1: prevDetails.submission.player_id_b_1,
+                        player_id_b_2: prevDetails.submission.player_id_b_2,
+                    }
+
+                    if (prevDetails.submission.note) {
+                        submission.note = prevDetails.submission.note
+                    }
+                }
+
                 this.createNewJass(
                     newId,
                     prevDetails.team1.player1,
@@ -151,7 +179,12 @@ export default {
                     prevDetails.team2.player1,
                     prevDetails.team2.player2,
                     prevDetails.team1.sTeam,
-                    prevDetails.team2.sTeam
+                    prevDetails.team2.sTeam,
+                    ("0" + date.getDate()).slice(-2) + "-" +
+                    ("0" + (date.getMonth() + 1)).slice(-2) + "-" +
+                    date.getFullYear(),
+                    prevJassId,
+                    submission
                 )
                 this.$router.push({
                     name: 'jass',
@@ -160,6 +193,61 @@ export default {
                 this.$router.replace({ name: 'home' })
             }
         },
+        exportLocalStorage() {
+            const storedKeys = localStorage.getItem('jaesse')
+            if (storedKeys) {
+                try {
+                    const jaesse = JSON.parse(localStorage.getItem('jaesse'))
+                    let toExport = {};
+                    if (jaesse) {
+                        for (const jassId of jaesse) {
+                            try {
+                                let jassDetails = JSON.parse(localStorage.getItem(jassId))
+                                toExport[jassId] = jassDetails
+                            } catch {
+                                // do nothing
+                            }
+                        }
+                        try {
+                            const date = new Date()
+                            require('downloadjs')(JSON.stringify(toExport, null, 4),
+                                "jass_export_" +
+                                date.getFullYear() +
+                                + ("0" + (date.getMonth() + 1)).slice(-2)
+                                + ("0" + date.getDate()).slice(-2) + "_" +
+                                date.getHours() + date.getMinutes() +
+                                date.getSeconds() +
+                                ".json", "text/plain");
+                        }
+                        catch (error) {
+                            console.log('Error on export.')
+                            console.log(error)
+                            // TODO: find out why require does not work in local dev setup, but is needed after building
+                            try {
+                                import('downloadjs').then((module) => {
+                                    const date = new Date()
+                                    module.default(JSON.stringify(toExport, null, 4),
+                                        "jass_export_" +
+                                        date.getFullYear() +
+                                        + ("0" + (date.getMonth() + 1)).slice(-2)
+                                        + ("0" + date.getDate()).slice(-2) + "_" +
+                                        date.getHours() + date.getMinutes() +
+                                        date.getSeconds() +
+                                        ".json", "text/plain");
+                                })
+                            } catch (error) {
+                                console.log('Error on export.')
+                                console.log(error)
+                                throw error;
+                            }
+                        }
+                    }
+                } catch {
+                    // nothing to export
+                    return;
+                }
+            }
+        }
     },
 }
 </script>
